@@ -275,8 +275,13 @@ test("cleanup unmounts controls and prevents an in-flight action restoring them"
   await expect(page.locator(".roamjs-outline-pin-host")).toHaveCount(0);
 });
 
-test("sidebar controls remain inside the clipped outline", async ({ page }) => {
+test("sidebar pins stay inside the pane and preserve the drop guide's alignment with the row", async ({
+  page,
+}) => {
   await setup(page);
+  await page.addStyleTag({
+    content: "#right-sidebar .rm-block-main { margin-left: 0; }",
+  });
   await page
     .locator(".roam-block-container")
     .first()
@@ -284,16 +289,28 @@ test("sidebar controls remain inside the clipped outline", async ({ page }) => {
       const sidebar = document.createElement("div");
       sidebar.id = "right-sidebar";
       sidebar.style.overflow = "hidden";
+      const outline = document.createElement("div");
+      outline.className = "rm-sidebar-outline";
+      const guide = document.createElement("div");
+      guide.className = "dnd-separator";
       el.before(sidebar);
-      sidebar.append(el);
+      sidebar.append(outline);
+      outline.append(el, guide);
     });
+  const row = page.locator("#right-sidebar .rm-block-main");
+  const nativeContent = row.locator(".controls");
+  const dropGuide = page.locator(".dnd-separator");
+  const offsetFromGuide = async (): Promise<number> =>
+    (await nativeContent.boundingBox())!.x - (await dropGuide.boundingBox())!.x;
+  const originalOffset = await offsetFromGuide();
   await page.evaluate(
     "window.controls.sync({enabled:true,pinnedUids:new Set(['block1234'])})",
   );
   const button = page.getByRole("button", { name: "Unpin block", exact: true });
-  const host = await page.locator(".roamjs-outline-pin-host").boundingBox();
   const bounds = await button.boundingBox();
-  expect(bounds!.x - host!.x).toBe(6);
+  const sidebar = await page.locator("#right-sidebar").boundingBox();
+  expect(bounds!.x - sidebar!.x).toBe(6);
+  expect(await offsetFromGuide()).toBe(originalOffset);
   expect(await button.getAttribute("title")).toBeNull();
   await button.click();
   expect(await page.evaluate("window.clicked")).toBe("block1234");

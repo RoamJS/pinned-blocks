@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+- Aligned Roam’s sidebar drop guides with the outline so child drops show the correct indent.
+
 - Kept outline bullets clickable in narrow panes when a theme moves linked references closer to the left edge.
 
 - Kept linked-reference pins and unpin actions on the current sidebar target when Roam reuses its existing reference rows.

@@ -12,8 +12,10 @@ export const OUTLINE_PIN_STYLES = `
   .${HOST_CLASS} { position: relative; }
   .${HOST_CLASS}::before { content: ""; position: absolute; top: 0; bottom: 0; left: -24px; width: 24px; }
   .${HOST_CLASS} > .${CONTROL_CLASS} { position: absolute; left: calc(-24px + var(--roamjs-pin-edge-shift, 0px)); top: 2px; z-index: 1; }
-  #right-sidebar .${HOST_CLASS}, .roam-right-sidebar-content .${HOST_CLASS} { padding-left: 30px; }
-  #right-sidebar .${HOST_CLASS} > .${CONTROL_CLASS}, .roam-right-sidebar-content .${HOST_CLASS} > .${CONTROL_CLASS} { left: 6px; }
+  /* Reserve the gutter around the outline so Roam's drop guides move with its rows. */
+  :is(#right-sidebar, .roam-right-sidebar-content) .rm-sidebar-outline:has(.${HOST_CLASS}) { padding-left: 30px; }
+  :is(#right-sidebar, .roam-right-sidebar-content) .${HOST_CLASS}:not(.rm-sidebar-outline .${HOST_CLASS}) { padding-left: 30px; }
+  :is(#right-sidebar, .roam-right-sidebar-content) .${HOST_CLASS}:not(.rm-sidebar-outline .${HOST_CLASS}) > .${CONTROL_CLASS} { left: 6px; }
   .${CONTROL_CLASS} > button[aria-pressed="false"][aria-busy="false"] { opacity: 0; pointer-events: none; }
   .${HOST_CLASS}:hover > .${CONTROL_CLASS} > button,
   .${HOST_CLASS}[data-roamjs-pin-hover] > .${CONTROL_CLASS} > button,

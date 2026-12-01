@@ -3,7 +3,11 @@ import addStyle from "roamjs-components/dom/addStyle";
 import getPageUidByPageTitle from "roamjs-components/queries/getPageUidByPageTitle";
 import getParentUidByBlockUid from "roamjs-components/queries/getParentUidByBlockUid";
 import getShallowTreeByParentUid from "roamjs-components/queries/getShallowTreeByParentUid";
-import type { OnloadArgs, PullBlock } from "roamjs-components/types";
+import type {
+  DeleteResult,
+  OnloadArgs,
+  PullBlock,
+} from "roamjs-components/types";
 import {
   createLinkedReferenceControls,
   LINKED_REFERENCE_STYLES,
@@ -91,7 +95,7 @@ const createRoamBlock = async ({
   return uid;
 };
 
-const deleteRoamBlock = (uid: string): Promise<void> =>
+const deleteRoamBlock = (uid: string): Promise<DeleteResult> =>
   window.roamAlphaAPI.data.block.delete({ block: { uid } });
 
 const updateRoamBlock = ({
